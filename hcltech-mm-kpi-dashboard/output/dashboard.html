@@ -4,6 +4,7 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>HCLTech Supply Chain Analyst · Materials Management KPI sample</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2314142B'/><rect x='6' y='16' width='5' height='10' fill='%230F5FDC'/><rect x='13.5' y='10' width='5' height='16' fill='%233C91FF'/><rect x='21' y='6' width='5' height='20' fill='%235F1EBE'/></svg>"/>
 <style>
   :root {
     --navy: #14142B;
@@ -213,6 +214,9 @@ function lineChart(series, labels) {
   const x = (i) => pad + (i * (width - pad * 2)) / Math.max(labels.length - 1, 1);
   const y = (v) => height - pad - ((v - min) / (max - min)) * (height - pad * 2);
   const paths = series.map((item) => {
+    if (item.values.length === 1) {
+      return `<circle cx="${x(0)}" cy="${y(item.values[0])}" r="5" fill="${item.color}"/>`;
+    }
     const d = item.values.map((v, i) => `${i ? "L" : "M"}${x(i)},${y(v)}`).join(" ");
     return `<path d="${d}" fill="none" stroke="${item.color}" stroke-width="2.4"/>`;
   }).join("");
@@ -237,22 +241,28 @@ function barChart(rows, color) {
 }
 
 function donut(parts) {
-  const total = parts.reduce((sumValue, part) => sumValue + part.value, 0) || 1;
-  let angle = -Math.PI / 2;
+  const visible = parts.filter((part) => part.value > 0);
+  const total = visible.reduce((sumValue, part) => sumValue + part.value, 0) || 1;
   const cx = 110, cy = 110, r = 72, ir = 44;
-  const slices = parts.map((part) => {
-    const slice = (part.value / total) * Math.PI * 2;
-    const x1 = cx + r * Math.cos(angle), y1 = cy + r * Math.sin(angle);
-    const x2 = cx + r * Math.cos(angle + slice), y2 = cy + r * Math.sin(angle + slice);
-    const ix1 = cx + ir * Math.cos(angle + slice), iy1 = cy + ir * Math.sin(angle + slice);
-    const ix2 = cx + ir * Math.cos(angle), iy2 = cy + ir * Math.sin(angle);
-    const large = slice > Math.PI ? 1 : 0;
-    const d = `M${x1},${y1} A${r},${r} 0 ${large} 1 ${x2},${y2} L${ix1},${iy1} A${ir},${ir} 0 ${large} 0 ${ix2},${iy2} Z`;
-    angle += slice;
-    return `<path d="${d}" fill="${part.color}"/>`;
-  }).join("");
+  let slices;
+  if (visible.length === 1) {
+    slices = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${visible[0].color}"/><circle cx="${cx}" cy="${cy}" r="${ir}" fill="#fff"/>`;
+  } else {
+    let angle = -Math.PI / 2;
+    slices = visible.map((part) => {
+      const slice = (part.value / total) * Math.PI * 2;
+      const x1 = cx + r * Math.cos(angle), y1 = cy + r * Math.sin(angle);
+      const x2 = cx + r * Math.cos(angle + slice), y2 = cy + r * Math.sin(angle + slice);
+      const ix1 = cx + ir * Math.cos(angle + slice), iy1 = cy + ir * Math.sin(angle + slice);
+      const ix2 = cx + ir * Math.cos(angle), iy2 = cy + ir * Math.sin(angle);
+      const large = slice > Math.PI ? 1 : 0;
+      const d = `M${x1},${y1} A${r},${r} 0 ${large} 1 ${x2},${y2} L${ix1},${iy1} A${ir},${ir} 0 ${large} 0 ${ix2},${iy2} Z`;
+      angle += slice;
+      return `<path d="${d}" fill="${part.color}"/>`;
+    }).join("");
+  }
   return `<svg class="chart" viewBox="0 0 220 220" role="img">${slices}</svg>
-    <div class="legend">${parts.map((part) => `<span><i class="swatch" style="background:${part.color}"></i>${esc(part.label)} · ${inr(part.value)}</span>`).join("")}</div>`;
+    <div class="legend">${visible.map((part) => `<span><i class="swatch" style="background:${part.color}"></i>${esc(part.label)} · ${inr(part.value)}</span>`).join("")}</div>`;
 }
 
 function table(headers, rowsHtml, emptyText) {
@@ -270,7 +280,7 @@ function monthSeries(po) {
       otif: rows.length ? 100 * avg(rows, "otif_flag") : 0,
       value: sum(rows, "net_value")
     };
-  }).filter((row) => state.month === "all" || row.month === state.month);
+  });
 }
 
 function renderOverview() {
