@@ -8,13 +8,11 @@ The rows are synthetic. They are not an HCLTech export, not a live SAP client, a
 
 ## Open the dashboard
 
-The public page is the GitHub Pages link:
+<p><a href="https://ashritha-mallapureddy.github.io/hcltech-mm-kpi-dashboard/">Open the live dashboard</a></p>
 
-**[https://ashritha-mallapureddy.github.io/hcltech-mm-kpi-dashboard/](https://ashritha-mallapureddy.github.io/hcltech-mm-kpi-dashboard/)**
+That address is the GitHub Pages link. It opens the dashboard in the browser.
 
-GitHub Pages serves `index.html` from the root of this repository. Anyone with the link can open the dashboard.
-
-To run it locally, open `index.html` in a browser, or serve the folder:
+To run the same page on this computer, serve the folder:
 
 ```bash
 python3 -m http.server 8765 --bind 127.0.0.1
