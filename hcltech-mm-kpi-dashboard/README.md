@@ -1,6 +1,6 @@
 # HCLTech Supply Chain Analyst sample
 
-Portfolio project for Ashritha Mallapureddy’s Supply Chain Analyst work at HCLTech, April 2025 to March 2026.
+Portfolio project for Ashritha Mallapureddy’s Supply Chain Analyst work at HCLTech in Chennai, India, April 2025 to March 2026.
 
 The live dashboard is a Power BI-style review of inventory, procurement, and delivery KPIs. The tables underneath are shaped like SAP S/4HANA Materials Management: material masters, plant stock, purchase requisitions, purchase orders, goods receipts, invoice receipts, and material documents.
 
